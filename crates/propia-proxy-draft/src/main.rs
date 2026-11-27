@@ -1,4 +1,4 @@
-#![feature(string_replace_in_place)]
+mod rewriting;
 
 use clap::Parser;
 use ipp_message_util::inbound::Inbound;
@@ -15,11 +15,13 @@ use axum::{
   routing::post,
 };
 use futures::TryStreamExt;
-use ipp_message::{Limits, Message, edit::Edit};
+use ipp_message::Limits;
 use reqwest::{
   Client, StatusCode, Url,
-  header::{CONTENT_LENGTH, CONTENT_TYPE},
+  header::{CONTENT_LENGTH, CONTENT_TYPE, HOST},
 };
+
+use self::rewriting::{Endpoint, Rewriter};
 
 const IPP_CONTENT_TYPE: &str = "application/ipp";
 
@@ -36,10 +38,8 @@ struct Args {
 #[derive(Clone, Debug)]
 struct AppState {
   client: Client,
-  upstream_url: Url,
+  upstream: Endpoint,
 }
-
-fn naive_rewriter(_input: &Message, _edit: &mut Edit) {}
 
 #[debug_handler]
 async fn proxy_handler(
@@ -63,6 +63,28 @@ async fn proxy_handler(
       return Err((StatusCode::BAD_REQUEST, "No content type specified"));
     }
   }
+
+  let req_host_header = req
+    .headers()
+    .get(HOST)
+    .and_then(|h| h.to_str().ok())
+    .unwrap_or_default();
+  let proxy_endpoint = Endpoint::parse(b"ipp", req_host_header.as_bytes())
+    .ok_or_else(|| {
+      tracing::error!(
+        "could not parse endpoint from request host header: {req_host_header:?}"
+      );
+      (StatusCode::BAD_REQUEST, "Malformed or missing host header")
+    })?;
+
+  let to_upstream_rewriter = Rewriter {
+    from: vec![proxy_endpoint.clone()],
+    to: state.upstream.clone(),
+  };
+  let to_client_rewriter = Rewriter {
+    from: vec![state.upstream.clone()],
+    to: proxy_endpoint,
+  };
 
   let inbound_content_length = req
     .headers()
@@ -89,28 +111,40 @@ async fn proxy_handler(
   let outbound = match inbound.split() {
     Ok(mut split) => {
       // edit the message with the rewriter
-      split.edit(naive_rewriter).map_err(|_| {
-        tracing::error!("editing failed");
-        (StatusCode::INTERNAL_SERVER_ERROR, "editing failed")
-      })?;
+      split
+        .edit(|m, e| to_upstream_rewriter.apply(m, e))
+        .map_err(|_| {
+          tracing::error!("inbound editing failed");
+          (StatusCode::INTERNAL_SERVER_ERROR, "inbound editing failed")
+        })?;
 
       // prep for outbound stream
       split.into_outbound()
     }
     Err(inbound) => {
       // pass along without editing
-      tracing::error!("failed to split message from document");
+      tracing::error!("failed to split inbound message from document");
       inbound.into_verbatim()
     }
   };
 
   // set the upstream with the current path
-  let mut upstream = state.upstream_url.clone();
-  upstream.set_path(path.as_ref().map(|p| &*p.0).unwrap_or("/"));
+  let (upstream_host, upstream_port) = state.upstream.host_and_port();
+  let mut upstream_target = Url::parse(&format!(
+    "http://{upstream_host}:{upstream_port}"
+  ))
+  .map_err(|_| {
+    tracing::error!(upstream = ?state.upstream, "failed to build upstream URL");
+    (
+      StatusCode::INTERNAL_SERVER_ERROR,
+      "failed to build upstream URL",
+    )
+  })?;
+  upstream_target.set_path(path.as_ref().map(|p| &*p.0).unwrap_or("/"));
 
   let reply = state
     .client
-    .post(upstream)
+    .post(upstream_target)
     .header(CONTENT_TYPE, IPP_CONTENT_TYPE)
     .body(reqwest::Body::wrap_stream(Box::pin(
       outbound.map_err(Box::new),
@@ -123,7 +157,6 @@ async fn proxy_handler(
     })?;
 
   let reply_status = reply.status();
-  let reply_headers = reply.headers().clone();
   let reply_body = reply.bytes_stream().map_err(io::Error::other);
 
   let reply_inbound = Inbound::read(reply_body, Limits::default()).await;
@@ -138,11 +171,28 @@ async fn proxy_handler(
 
   tracing::info!("got reply message: {:?}", reply_inbound.message());
 
-  Ok((
-    reply_status,
-    reply_headers,
-    Body::from_stream(reply_inbound.into_verbatim()),
-  ))
+  // split and edit if the message is propery terminated, otherwise just send
+  let reply_outbound = match reply_inbound.split() {
+    Ok(mut split) => {
+      // edit the message with the rewriter
+      split
+        .edit(|m, e| to_client_rewriter.apply(m, e))
+        .map_err(|_| {
+          tracing::error!("reply editing failed");
+          (StatusCode::INTERNAL_SERVER_ERROR, "reply editing failed")
+        })?;
+
+      // prep for outbound stream
+      split.into_outbound()
+    }
+    Err(reply_inbound) => {
+      // pass along without editing
+      tracing::error!("failed to split message from document");
+      reply_inbound.into_verbatim()
+    }
+  };
+
+  Ok((reply_status, Body::from_stream(reply_outbound)))
 }
 
 #[tokio::main]
@@ -158,29 +208,22 @@ async fn main() {
 
   let Args {
     listen_port,
-    mut upstream,
+    upstream,
   } = Args::parse();
 
-  // replace scheme; covers both ipp and ipps
-  if upstream.starts_with("ipp") {
-    upstream.replace_first("ipp", "http");
-  }
-
-  let upstream_url: Url =
-    upstream.parse().expect("failed to parse upstream URL");
-  if upstream_url.path() != "/" {
-    panic!(
-      "upstream url should not have a path set: {}",
-      upstream_url.path()
-    );
-  }
+  let upstream = self::rewriting::split_uri(upstream.as_bytes())
+    .and_then(|(scheme, authority, _rest)| Endpoint::parse(scheme, authority))
+    .expect("failed to parse upstream endpoint");
 
   let listen_addr = format!("0.0.0.0:{listen_port}");
-  tracing::info!("proxying traffic at {listen_addr} to: {upstream_url}");
+  tracing::info!(
+    "proxying traffic at {listen_addr} to: {}",
+    upstream.prefix()
+  );
 
   let app_state = AppState {
     client: Client::new(),
-    upstream_url,
+    upstream,
   };
 
   let router = Router::new()
