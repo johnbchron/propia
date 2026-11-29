@@ -46,6 +46,7 @@ struct AppState {
 }
 
 #[debug_handler]
+#[tracing::instrument(skip_all, fields(ipp_request_id))]
 async fn proxy_handler(
   State(state): State<AppState>,
   path: Option<Path<String>>,
@@ -89,6 +90,11 @@ async fn proxy_handler(
     tracing::error!("inbound request terminated early");
     return Err((StatusCode::BAD_REQUEST, "Request terminated early"));
   };
+
+  // populate the request ID in the span
+  if let Some(req_id) = inbound.message().header().map(|h| h.request_id) {
+    tracing::Span::current().record("ipp_request_id", req_id);
+  }
 
   // assign content length
   let inbound = inbound.with_len(inbound_content_length);
