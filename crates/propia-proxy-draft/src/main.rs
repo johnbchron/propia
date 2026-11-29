@@ -1,3 +1,4 @@
+mod extractors;
 mod rewriting;
 
 use clap::Parser;
@@ -21,7 +22,10 @@ use reqwest::{
   header::{CONTENT_LENGTH, CONTENT_TYPE, HOST},
 };
 
-use self::rewriting::{Endpoint, Rewriter};
+use self::{
+  extractors::IppContentType,
+  rewriting::{Endpoint, Rewriter},
+};
 
 const IPP_CONTENT_TYPE: &str = "application/ipp";
 
@@ -45,25 +49,9 @@ struct AppState {
 async fn proxy_handler(
   State(state): State<AppState>,
   path: Option<Path<String>>,
+  _ipp_content_type: IppContentType,
   req: Request,
 ) -> Result<impl IntoResponse, impl IntoResponse> {
-  // make sure content-type is IPP
-  match req.headers().get(CONTENT_TYPE) {
-    Some(content_type)
-      if matches!(content_type.to_str(), Ok(IPP_CONTENT_TYPE)) => {}
-    Some(_) => {
-      tracing::error!("unsupported content type");
-      return Err((
-        StatusCode::UNSUPPORTED_MEDIA_TYPE,
-        "Unsupported content type",
-      ));
-    }
-    None => {
-      tracing::error!("no content type specified");
-      return Err((StatusCode::BAD_REQUEST, "No content type specified"));
-    }
-  }
-
   let req_host_header = req
     .headers()
     .get(HOST)
