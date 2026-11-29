@@ -3,9 +3,13 @@ mod rewriting;
 
 use clap::Parser;
 use ipp_message_util::inbound::Inbound;
-use std::io::{self};
+use std::{
+  error::Error,
+  fmt,
+  io::{self},
+};
 use tracing::Level;
-use tracing_subscriber::{EnvFilter, fmt, prelude::*};
+use tracing_subscriber::{EnvFilter, prelude::*};
 
 use axum::{
   Router,
@@ -45,6 +49,64 @@ struct AppState {
   upstream: Endpoint,
 }
 
+#[derive(Debug)]
+enum ProxyError {
+  BadRequestHostHeader,
+  RequestHostInvalidEndpoint,
+  InboundStreamInterrupted,
+  InboundEditingFailed,
+  FailedBuildingUpstreamUrl,
+  FailedSendingToUpstream,
+  InboundReplyStreamInterrupted,
+  InboundReplyEditingFailed,
+}
+
+impl ProxyError {
+  fn message(&self) -> &'static str {
+    match self {
+      Self::BadRequestHostHeader => "missing host header from request",
+      Self::RequestHostInvalidEndpoint => {
+        "could not parse host as a valid IPP endpoint"
+      }
+      Self::InboundStreamInterrupted => {
+        "the inbound stream was interrupted before finishing"
+      }
+      Self::InboundEditingFailed => "inbound message editing failed",
+      Self::FailedBuildingUpstreamUrl => "failed to build upstream target URL",
+      Self::FailedSendingToUpstream => "failed to send to upstream",
+      Self::InboundReplyStreamInterrupted => {
+        "the inbound reply stream was interrupted before finishing"
+      }
+      Self::InboundReplyEditingFailed => "inbound reply message editing failed",
+    }
+  }
+}
+
+impl fmt::Display for ProxyError {
+  fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+    f.write_str(self.message())
+  }
+}
+
+impl IntoResponse for ProxyError {
+  fn into_response(self) -> axum::response::Response {
+    let status = match self {
+      Self::BadRequestHostHeader
+      | Self::RequestHostInvalidEndpoint
+      | Self::InboundStreamInterrupted
+      | Self::InboundReplyStreamInterrupted => StatusCode::BAD_REQUEST,
+      Self::InboundEditingFailed
+      | Self::FailedBuildingUpstreamUrl
+      | Self::InboundReplyEditingFailed => StatusCode::INTERNAL_SERVER_ERROR,
+      Self::FailedSendingToUpstream => StatusCode::BAD_GATEWAY,
+    };
+
+    (status, self.message()).into_response()
+  }
+}
+
+impl Error for ProxyError {}
+
 #[debug_handler]
 #[tracing::instrument(skip_all, fields(ipp_request_id))]
 async fn proxy_handler(
@@ -52,18 +114,19 @@ async fn proxy_handler(
   path: Option<Path<String>>,
   _ipp_content_type: IppContentType,
   req: Request,
-) -> Result<impl IntoResponse, impl IntoResponse> {
+) -> Result<impl IntoResponse, ProxyError> {
   let req_host_header = req
     .headers()
     .get(HOST)
     .and_then(|h| h.to_str().ok())
-    .unwrap_or_default();
+    .ok_or(ProxyError::BadRequestHostHeader)?;
+
   let proxy_endpoint = Endpoint::parse(b"ipp", req_host_header.as_bytes())
-    .ok_or_else(|| {
+    .ok_or(ProxyError::RequestHostInvalidEndpoint)
+    .inspect_err(|_| {
       tracing::error!(
         "could not parse endpoint from request host header: {req_host_header:?}"
       );
-      (StatusCode::BAD_REQUEST, "Malformed or missing host header")
     })?;
 
   let to_upstream_rewriter = Rewriter {
@@ -83,13 +146,12 @@ async fn proxy_handler(
 
   // form the inbound stream from the request body
   let inbound =
-    Inbound::read(req.into_body().into_data_stream(), Limits::default()).await;
-
-  // if the inbound stream is interrupted, fail the request
-  let Ok(inbound) = inbound else {
-    tracing::error!("inbound request terminated early");
-    return Err((StatusCode::BAD_REQUEST, "Request terminated early"));
-  };
+    Inbound::read(req.into_body().into_data_stream(), Limits::default())
+      .await
+      .inspect_err(|e| {
+        tracing::error!("inbound request terminated early: {}", e.error);
+      })
+      .map_err(|_| ProxyError::InboundStreamInterrupted)?;
 
   // populate the request ID in the span
   if let Some(req_id) = inbound.message().header().map(|h| h.request_id) {
@@ -107,17 +169,19 @@ async fn proxy_handler(
       // edit the message with the rewriter
       split
         .edit(|m, e| to_upstream_rewriter.apply(m, e))
-        .map_err(|_| {
-          tracing::error!("inbound editing failed");
-          (StatusCode::INTERNAL_SERVER_ERROR, "inbound editing failed")
-        })?;
+        .inspect_err(|e| {
+          tracing::error!("inbound editing failed: {e}");
+        })
+        .map_err(|_| ProxyError::InboundEditingFailed)?;
 
       // prep for outbound stream
       split.into_outbound()
     }
     Err(inbound) => {
       // pass along without editing
-      tracing::error!("failed to split inbound message from document");
+      tracing::error!(
+        "failed to split inbound message from document, editing skipped"
+      );
       inbound.into_verbatim()
     }
   };
@@ -127,13 +191,10 @@ async fn proxy_handler(
   let mut upstream_target = Url::parse(&format!(
     "http://{upstream_host}:{upstream_port}"
   ))
-  .map_err(|_| {
-    tracing::error!(upstream = ?state.upstream, "failed to build upstream URL");
-    (
-      StatusCode::INTERNAL_SERVER_ERROR,
-      "failed to build upstream URL",
-    )
-  })?;
+  .inspect_err(|e| {
+    tracing::error!(upstream = ?state.upstream, "failed to build upstream URL: {e}");
+  })
+  .map_err(|_| ProxyError::FailedBuildingUpstreamUrl)?;
   upstream_target.set_path(path.as_ref().map(|p| &*p.0).unwrap_or("/"));
 
   let reply = state
@@ -145,23 +206,20 @@ async fn proxy_handler(
     )))
     .send()
     .await
-    .map_err(|error| {
-      tracing::error!(%error, "failed to send to upstream");
-      (StatusCode::BAD_GATEWAY, "failed to send to upstream")
-    })?;
+    .inspect_err(|e| {
+      tracing::error!("failed to send to upstream: {e}");
+    })
+    .map_err(|_| ProxyError::FailedSendingToUpstream)?;
 
   let reply_status = reply.status();
   let reply_body = reply.bytes_stream().map_err(io::Error::other);
 
-  let reply_inbound = Inbound::read(reply_body, Limits::default()).await;
-
-  let Ok(reply_inbound) = reply_inbound else {
-    tracing::error!("reply from upstream terminated early");
-    return Err((
-      StatusCode::BAD_GATEWAY,
-      "reply from upstream was interrupted",
-    ));
-  };
+  let reply_inbound = Inbound::read(reply_body, Limits::default())
+    .await
+    .inspect_err(|e| {
+      tracing::error!("reply from upstream terminated early: {}", e.error);
+    })
+    .map_err(|_| ProxyError::InboundReplyStreamInterrupted)?;
 
   tracing::info!("got reply message: {:?}", reply_inbound.message());
 
@@ -171,10 +229,10 @@ async fn proxy_handler(
       // edit the message with the rewriter
       split
         .edit(|m, e| to_client_rewriter.apply(m, e))
-        .map_err(|_| {
-          tracing::error!("reply editing failed");
-          (StatusCode::INTERNAL_SERVER_ERROR, "reply editing failed")
-        })?;
+        .inspect_err(|e| {
+          tracing::error!("reply editing failed: {e}");
+        })
+        .map_err(|_| ProxyError::InboundReplyEditingFailed)?;
 
       // prep for outbound stream
       split.into_outbound()
@@ -192,7 +250,7 @@ async fn proxy_handler(
 #[tokio::main]
 async fn main() {
   tracing_subscriber::registry()
-    .with(fmt::layer())
+    .with(tracing_subscriber::fmt::layer())
     .with(
       EnvFilter::builder()
         .with_default_directive(Level::INFO.into())
