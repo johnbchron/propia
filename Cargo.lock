@@ -1049,12 +1049,15 @@ name = "propia-proxy-draft"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "bytes",
  "clap",
  "futures",
+ "http",
  "ipp-message",
  "ipp-message-util",
  "reqwest",
  "tokio",
+ "tower",
  "tracing",
  "tracing-subscriber",
 ]
