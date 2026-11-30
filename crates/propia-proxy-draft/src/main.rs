@@ -1,19 +1,28 @@
+#![feature(lock_value_accessors)]
+
 mod body;
+mod capture;
 mod codec;
 mod errors;
-mod extractors;
 mod forward;
-mod proxy_handler;
 mod rewrite;
 mod rewriting;
 
-use axum::{Router, routing::post};
+use axum::{Router, routing::post_service};
 use clap::Parser;
+use ipp_message::Limits;
 use reqwest::Client;
+use tower::ServiceBuilder;
 use tracing::Level;
 use tracing_subscriber::{EnvFilter, prelude::*};
 
-use self::{proxy_handler::proxy_handler, rewriting::Endpoint};
+use self::{
+  capture::{CaptureLayer, CaptureSink, CaptureStage},
+  codec::IppCodecLayer,
+  forward::Forward,
+  rewrite::RewriteLayer,
+  rewriting::Endpoint,
+};
 
 const IPP_CONTENT_TYPE: &str = "application/ipp";
 
@@ -25,12 +34,6 @@ struct Args {
   /// The upstream URL to forward requests to.
   #[arg(short, long)]
   upstream: String,
-}
-
-#[derive(Clone, Debug)]
-struct AppState {
-  client: Client,
-  upstream: Endpoint,
 }
 
 #[tokio::main]
@@ -46,10 +49,10 @@ async fn main() {
 
   let Args {
     listen_port,
-    upstream,
+    upstream: upstream_str,
   } = Args::parse();
 
-  let upstream = self::rewriting::split_uri(upstream.as_bytes())
+  let upstream = self::rewriting::split_uri(upstream_str.as_bytes())
     .and_then(|(scheme, authority, _rest)| Endpoint::parse(scheme, authority))
     .expect("failed to parse upstream endpoint");
 
@@ -59,21 +62,31 @@ async fn main() {
     upstream.prefix()
   );
 
-  let app_state = AppState {
-    client: Client::new(),
-    upstream,
-  };
+  let sink = CaptureSink::new(1000);
+  let limits = Limits::default();
 
-  let router = Router::new()
-    .route("/", post(proxy_handler))
-    .route("/{*wildcard}", post(proxy_handler))
-    .with_state(app_state);
+  let ipp_service = ServiceBuilder::new()
+    .layer(IppCodecLayer { limits })
+    .layer(CaptureLayer::new(CaptureStage::Client, sink.clone()))
+    .layer(RewriteLayer {
+      upstream: upstream.clone(),
+    })
+    .layer(CaptureLayer::new(CaptureStage::Wire, sink.clone()))
+    .service(Forward {
+      client: Client::new(),
+      upstream,
+      limits,
+    });
+
+  let proxy_router = Router::new()
+    .route("/", post_service(ipp_service.clone()))
+    .route("/{*path}", post_service(ipp_service));
 
   let listener = tokio::net::TcpListener::bind(listen_addr)
     .await
     .expect("failed to bind listener");
 
-  axum::serve(listener, router)
+  axum::serve(listener, proxy_router)
     .await
     .expect("failed to serve")
 }
