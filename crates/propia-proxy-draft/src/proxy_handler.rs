@@ -1,5 +1,6 @@
 use super::{AppState, IPP_CONTENT_TYPE};
 use crate::{
+  errors::ProxyError,
   extractors::IppContentType,
   rewriting::{Endpoint, Rewriter},
 };
@@ -14,68 +15,10 @@ use futures::TryStreamExt;
 use ipp_message::Limits;
 use ipp_message_util::inbound::Inbound;
 use reqwest::{
-  StatusCode, Url,
+  Url,
   header::{CONTENT_LENGTH, CONTENT_TYPE, HOST},
 };
-use std::{error::Error, fmt, io};
-
-#[derive(Debug)]
-pub(crate) enum ProxyError {
-  BadRequestHostHeader,
-  RequestHostInvalidEndpoint,
-  InboundStreamInterrupted,
-  InboundEditingFailed,
-  FailedBuildingUpstreamUrl,
-  FailedSendingToUpstream,
-  InboundReplyStreamInterrupted,
-  InboundReplyEditingFailed,
-}
-
-impl ProxyError {
-  pub(crate) fn message(&self) -> &'static str {
-    match self {
-      Self::BadRequestHostHeader => "missing host header from request",
-      Self::RequestHostInvalidEndpoint => {
-        "could not parse host as a valid IPP endpoint"
-      }
-      Self::InboundStreamInterrupted => {
-        "the inbound stream was interrupted before finishing"
-      }
-      Self::InboundEditingFailed => "inbound message editing failed",
-      Self::FailedBuildingUpstreamUrl => "failed to build upstream target URL",
-      Self::FailedSendingToUpstream => "failed to send to upstream",
-      Self::InboundReplyStreamInterrupted => {
-        "the inbound reply stream was interrupted before finishing"
-      }
-      Self::InboundReplyEditingFailed => "inbound reply message editing failed",
-    }
-  }
-}
-
-impl fmt::Display for ProxyError {
-  fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-    f.write_str(self.message())
-  }
-}
-
-impl IntoResponse for ProxyError {
-  fn into_response(self) -> axum::response::Response {
-    let status = match self {
-      Self::BadRequestHostHeader
-      | Self::RequestHostInvalidEndpoint
-      | Self::InboundStreamInterrupted
-      | Self::InboundReplyStreamInterrupted => StatusCode::BAD_REQUEST,
-      Self::InboundEditingFailed
-      | Self::FailedBuildingUpstreamUrl
-      | Self::InboundReplyEditingFailed => StatusCode::INTERNAL_SERVER_ERROR,
-      Self::FailedSendingToUpstream => StatusCode::BAD_GATEWAY,
-    };
-
-    (status, self.message()).into_response()
-  }
-}
-
-impl Error for ProxyError {}
+use std::io;
 
 #[debug_handler]
 #[tracing::instrument(skip_all, fields(ipp_request_id))]
