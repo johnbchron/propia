@@ -135,6 +135,9 @@ impl<'m> Edit<'m> {
   }
 
   /// Replaces the value at the given index within the given attribute.
+  ///
+  /// # Panics
+  /// Panics on an out-of-bounds index.
   pub fn replace_value(
     &mut self,
     attr: AttrRef<'m>,
@@ -145,6 +148,9 @@ impl<'m> Edit<'m> {
   }
 
   /// Removes the value at the given index within the given attribute.
+  ///
+  /// # Panics
+  /// Panics on an out-of-bounds index.
   pub fn remove_value(&mut self, attr: AttrRef<'m>, index: usize) {
     self.slot(attr).fates[index] = Fate::Drop;
   }
