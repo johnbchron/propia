@@ -7,6 +7,7 @@ use axum::{
   body::Body,
   debug_handler,
   extract::{Path, Request, State},
+  http::{HeaderMap, HeaderValue},
   response::IntoResponse,
 };
 use futures::TryStreamExt;
@@ -166,10 +167,19 @@ pub(crate) async fn proxy_handler(
   .map_err(|_| ProxyError::FailedBuildingUpstreamUrl)?;
   upstream_target.set_path(path.as_ref().map(|p| &*p.0).unwrap_or("/"));
 
+  let mut reply_headers = HeaderMap::from_iter([(
+    CONTENT_TYPE,
+    HeaderValue::from_static(IPP_CONTENT_TYPE),
+  )]);
+  if let Some(reply_content_length) = outbound.remaining() {
+    reply_headers
+      .insert(CONTENT_LENGTH, HeaderValue::from(reply_content_length));
+  }
+
   let reply = state
     .client
     .post(upstream_target)
-    .header(CONTENT_TYPE, IPP_CONTENT_TYPE)
+    .headers(reply_headers)
     .body(reqwest::Body::wrap_stream(Box::pin(
       outbound.map_err(Box::new),
     )))
@@ -213,5 +223,20 @@ pub(crate) async fn proxy_handler(
     }
   };
 
-  Ok((reply_status, Body::from_stream(reply_outbound)))
+  let mut reply_outbound_headers = HeaderMap::from_iter([(
+    CONTENT_TYPE,
+    HeaderValue::from_static(IPP_CONTENT_TYPE),
+  )]);
+  if let Some(reply_outbound_content_len) = reply_outbound.remaining() {
+    reply_outbound_headers.insert(
+      CONTENT_LENGTH,
+      HeaderValue::from(reply_outbound_content_len),
+    );
+  }
+
+  Ok((
+    reply_status,
+    reply_outbound_headers,
+    Body::from_stream(reply_outbound),
+  ))
 }
