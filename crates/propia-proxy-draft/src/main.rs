@@ -4,6 +4,7 @@ mod errors;
 mod extractors;
 mod forward;
 mod proxy_handler;
+mod rewrite;
 mod rewriting;
 
 use axum::{Router, routing::post};

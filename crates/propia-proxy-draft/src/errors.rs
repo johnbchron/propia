@@ -10,6 +10,7 @@ pub use self::content_type::IppContentTypeError;
 #[derive(Debug)]
 pub enum ProxyError {
   ContentType(IppContentTypeError),
+  ProxyEndpointMissing,
   BadRequestHostHeader,
   RequestHostInvalidEndpoint,
   InboundStreamInterrupted,
@@ -24,6 +25,9 @@ impl ProxyError {
   pub fn message(&self) -> &'static str {
     match self {
       Self::ContentType(content_type_error) => content_type_error.message(),
+      Self::ProxyEndpointMissing => {
+        "the proxy endpoint is missing (internal error)"
+      }
       Self::BadRequestHostHeader => "missing host header from request",
       Self::RequestHostInvalidEndpoint => {
         "could not parse host as a valid IPP endpoint"
@@ -50,7 +54,8 @@ impl ProxyError {
       | Self::InboundReplyStreamInterrupted => StatusCode::BAD_REQUEST,
       Self::InboundEditingFailed
       | Self::FailedBuildingUpstreamUrl
-      | Self::InboundReplyEditingFailed => StatusCode::INTERNAL_SERVER_ERROR,
+      | Self::InboundReplyEditingFailed
+      | Self::ProxyEndpointMissing => StatusCode::INTERNAL_SERVER_ERROR,
       Self::FailedSendingToUpstream => StatusCode::BAD_GATEWAY,
     }
   }
