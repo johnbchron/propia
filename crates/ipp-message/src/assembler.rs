@@ -247,7 +247,7 @@ impl Assembler {
 }
 
 /// Limits to be used in assembling an IPP [`Message`].
-#[derive(Clone, Debug)]
+#[derive(Clone, Copy, Debug)]
 pub struct Limits {
   /// The maximum number of bytes allowed in a message's attribute data.
   pub max_bytes: u32,
