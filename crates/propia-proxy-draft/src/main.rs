@@ -1,4 +1,5 @@
 mod body;
+mod codec;
 mod errors;
 mod extractors;
 mod proxy_handler;
