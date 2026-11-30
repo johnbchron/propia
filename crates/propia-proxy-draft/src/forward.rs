@@ -58,7 +58,7 @@ impl Service<IppRequest> for Forward {
       let stream: ByteStream = reply.bytes_stream().map_err(Into::into).boxed();
       let body = IppBody::read(stream, this.limits, len)
         .await
-        .map_err(|_| ProxyError::InboundStreamInterrupted)?;
+        .map_err(|_| ProxyError::InboundReplyStreamInterrupted)?;
 
       let mut res = IppResponse::new(body);
       *res.status_mut() = status;

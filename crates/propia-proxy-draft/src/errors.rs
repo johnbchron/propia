@@ -48,15 +48,16 @@ impl ProxyError {
   pub fn status(&self) -> StatusCode {
     match self {
       Self::ContentType(content_type_error) => content_type_error.status(),
-      Self::BadRequestHostHeader
-      | Self::RequestHostInvalidEndpoint
-      | Self::InboundStreamInterrupted
-      | Self::InboundReplyStreamInterrupted => StatusCode::BAD_REQUEST,
+      Self::BadRequestHostHeader | Self::RequestHostInvalidEndpoint => {
+        StatusCode::BAD_REQUEST
+      }
       Self::InboundEditingFailed
       | Self::FailedBuildingUpstreamUrl
       | Self::InboundReplyEditingFailed
       | Self::ProxyEndpointMissing => StatusCode::INTERNAL_SERVER_ERROR,
-      Self::FailedSendingToUpstream => StatusCode::BAD_GATEWAY,
+      Self::FailedSendingToUpstream
+      | Self::InboundStreamInterrupted
+      | Self::InboundReplyStreamInterrupted => StatusCode::BAD_GATEWAY,
     }
   }
 }
