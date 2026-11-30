@@ -8,7 +8,7 @@ use http::{HeaderMap, HeaderValue, StatusCode, header::CONTENT_TYPE};
 pub use self::content_type::IppContentTypeError;
 
 #[derive(Debug)]
-pub(crate) enum ProxyError {
+pub enum ProxyError {
   ContentType(IppContentTypeError),
   BadRequestHostHeader,
   RequestHostInvalidEndpoint,

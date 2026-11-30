@@ -15,6 +15,7 @@ use http::{
 };
 use ipp_message::Limits;
 use tower::{Layer, Service, ServiceExt};
+use tracing::Instrument;
 
 use crate::{
   IPP_CONTENT_TYPE,
@@ -86,15 +87,18 @@ where
     let inner = self.inner.clone();
     let limits = self.limits;
 
-    Box::pin(async move {
-      Ok(match handle(inner, limits, id, req).await {
-        Ok(res) => res,
-        Err(e) => {
-          tracing::error!("{e}");
-          e.into_response()
-        }
-      })
-    })
+    Box::pin(
+      async move {
+        Ok(match handle(inner, limits, id, req).await {
+          Ok(res) => res,
+          Err(e) => {
+            tracing::error!("{e}");
+            e.into_response()
+          }
+        })
+      }
+      .instrument(span),
+    )
   }
 }
 
@@ -180,7 +184,7 @@ fn content_length_from_headers(headers: &HeaderMap) -> Option<u64> {
     .and_then(|s| s.parse::<u64>().ok())
 }
 
-fn ipp_headers(content_len: Option<u64>) -> HeaderMap {
+pub(crate) fn ipp_headers(content_len: Option<u64>) -> HeaderMap {
   let mut headers = HeaderMap::from_iter([(
     CONTENT_TYPE,
     HeaderValue::from_static(IPP_CONTENT_TYPE),

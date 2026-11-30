@@ -2,6 +2,7 @@ mod body;
 mod codec;
 mod errors;
 mod extractors;
+mod forward;
 mod proxy_handler;
 mod rewriting;
 
