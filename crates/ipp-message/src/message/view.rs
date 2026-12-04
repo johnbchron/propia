@@ -2,7 +2,8 @@ use std::{iter::FusedIterator, range::Range, slice};
 
 use bytes::{Bytes, BytesMut};
 use ipp_wire::{
-  DecodedToken, DecodedTokenIdx, DelimiterTag, Span, Spanned, ValueTag,
+  DecodeValueError, DecodedToken, DecodedTokenIdx, DecodedValue, DelimiterTag,
+  Span, Spanned, ValueTag, decode_value,
 };
 
 use super::{AttrIdx, AttrRow, GroupRow, Inner, Message, ValueIdx, ValueRow};
@@ -330,5 +331,10 @@ impl<'m> ValueRef<'m> {
   /// Returns the first member with this name, if this value is a collection.
   pub fn member(self, name: impl AsRef<[u8]>) -> Option<AttrRef<'m>> {
     self.members().find(|a| a.name() == name.as_ref())
+  }
+
+  /// Decodes a value's bytes based on its tag. Uses [`ipp_wire::decode_value`].
+  pub fn decode(self) -> Result<DecodedValue<'m>, DecodeValueError> {
+    decode_value(self.tag(), self.bytes())
   }
 }
