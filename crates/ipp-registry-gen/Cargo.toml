@@ -1,0 +1,9 @@
+[package]
+name = "ipp-registry-gen"
+version = "0.1.0"
+
+edition = "2024"
+publish = false
+
+[dependencies]
+roxmltree = { version = "0.21" }
