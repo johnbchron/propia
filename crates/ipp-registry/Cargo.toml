@@ -1,0 +1,12 @@
+[package]
+name = "ipp-registry"
+version = "0.1.0"
+
+edition = "2024"
+
+[dependencies]
+ipp-message = { path = "../ipp-message", optional = true }
+ipp-wire = { path = "../ipp-wire" }
+
+[features]
+message = [ "dep:ipp-message" ]

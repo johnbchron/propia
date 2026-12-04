@@ -798,6 +798,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ipp-registry"
+version = "0.1.0"
+dependencies = [
+ "ipp-message",
+ "ipp-wire",
+]
+
+[[package]]
 name = "ipp-wire"
 version = "0.1.0"
 dependencies = [
