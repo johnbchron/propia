@@ -36,8 +36,9 @@ mod encoder;
 mod error;
 mod span;
 mod token;
+mod value;
 
 pub use self::{
   cursor::*, decode_iter::*, decoder::*, encoder::*, error::*, span::*,
-  token::*,
+  token::*, value::*,
 };
