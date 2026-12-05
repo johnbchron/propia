@@ -1,0 +1,35 @@
+Subject: correct MIN:MIN integer ranges to MIN:MAX
+
+While technically these definitions are valid as-is and this patch changes the
+meaning of those valid definitions, I'm almost certain this is just a plain
+typo.
+
+--- a/crates/ipp-registry/data/ipp-registrations.xml
++++ b/crates/ipp-registry/data/ipp-registrations.xml
+@@ -1143,7 +1143,7 @@ Template attributes are Printer object attributes.† See <xref type="rfc" data=
+       <collection>Document Template</collection>
+       <name>media-col</name>
+       <member_attribute>media-top-offset</member_attribute>
+-      <syntax>integer(MIN:MIN)</syntax>
++      <syntax>integer(MIN:MAX)</syntax>
+       <xref type="uri" data="https://ftp.pwg.org/pub/pwg/ipp/registrations/reg-ipplabel10-20200213.pdf">IPPLABEL</xref>
+     </record>
+     <record>
+@@ -3948,7 +3948,7 @@ Template attributes are Printer object attributes.† See <xref type="rfc" data=
+       <collection>Job Template</collection>
+       <name>media-col</name>
+       <member_attribute>media-top-offset</member_attribute>
+-      <syntax>integer(MIN:MIN)</syntax>
++      <syntax>integer(MIN:MAX)</syntax>
+       <xref type="uri" data="https://ftp.pwg.org/pub/pwg/ipp/registrations/reg-ipplabel10-20200213.pdf">IPPLABEL</xref>
+     </record>
+     <record>
+@@ -7479,7 +7479,7 @@ Template attributes are Printer object attributes.† See <xref type="rfc" data=
+     <record>
+       <collection>Printer Description</collection>
+       <name>media-top-offset-supported</name>
+-      <syntax>1setOf (integer(MIN:MAX) | rangeOfInteger(MIN:MIN))</syntax>
++      <syntax>1setOf (integer(MIN:MAX) | rangeOfInteger(MIN:MAX))</syntax>
+       <xref type="uri" data="https://ftp.pwg.org/pub/pwg/ipp/registrations/reg-ipplabel10-20200213.pdf">IPPLABEL</xref>
+     </record>
+     <record>

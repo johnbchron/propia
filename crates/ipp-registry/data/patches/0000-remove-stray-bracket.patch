@@ -1,0 +1,15 @@
+Subject: remove stray bracket on `type2 keyword]`
+
+I'm pretty sure this is just a plain typo.
+
+--- a/crates/ipp-registry/data/ipp-registrations.xml
++++ b/crates/ipp-registry/data/ipp-registrations.xml
+@@ -3298,7 +3298,7 @@ Template attributes are Printer object attributes.† See <xref type="rfc" data=
+       <name>finishings-col</name>
+       <member_attribute>stitching</member_attribute>
+       <sub-member_attribute>stitching-method(extension)</sub-member_attribute>
+-      <syntax>type2 keyword]</syntax>
++      <syntax>type2 keyword</syntax>
+       <xref type="uri" data="https://ftp.pwg.org/pub/pwg/candidates/cs-ippfinishings30-20220527-5100.1.pdf">PWG5100.1</xref>
+     </record>
+     <record>
