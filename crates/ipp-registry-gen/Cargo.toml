@@ -6,4 +6,8 @@ edition = "2024"
 publish = false
 
 [dependencies]
+clap = { version = "4.6.10", features = [ "derive" ] }
+miette = { version = "7.6", features = [ "fancy", "derive" ] }
 roxmltree = { version = "0.21" }
+tracing.workspace = true
+tracing-subscriber = { version = "0.3.23", features = [ "env-filter" ] }
