@@ -1,4 +1,5 @@
 mod load;
+mod patch;
 
 use clap::Parser;
 use std::{path::PathBuf, sync::Arc};
@@ -13,6 +14,8 @@ use miette::Context;
 struct Args {
   #[arg(short, long)]
   source_path: Option<PathBuf>,
+  #[arg(short, long)]
+  patch_dir_path: Option<PathBuf>,
 }
 
 fn main() -> miette::Result<()> {
@@ -27,14 +30,15 @@ fn main() -> miette::Result<()> {
 
   let args = Args::parse();
 
-  let source: Arc<str> = self::load::load_source(&args)
-    .context("failed to load source")?
-    .into();
+  let source =
+    self::load::load_source(&args).context("failed to load source")?;
 
-  let raw_records = dbg!(
-    self::load::load_records_from_source(source.clone())
-      .context("failed to load raw records from source")?
-  );
+  let patched_source = self::patch::apply_patches_to_source(&args, &source)
+    .context("failed to apply patches to source")?;
+  let patched_source: Arc<str> = patched_source.into();
+
+  let raw_records = self::load::load_records_from_source(patched_source)
+    .context("failed to load raw records from source")?;
 
   Ok(())
 }

@@ -432,6 +432,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48"
 
 [[package]]
+name = "flickzeug"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "193f9e0d733b59a9db196a6443d654c0ced3986faf000da429538998f2eecb7a"
+dependencies = [
+ "memchr",
+ "nu-ansi-term",
+ "strsim",
+ "thiserror",
+]
+
+[[package]]
 name = "fnv"
 version = "1.0.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -911,6 +923,7 @@ name = "ipp-registry-gen"
 version = "0.1.0"
 dependencies = [
  "clap",
+ "flickzeug",
  "miette",
  "roxmltree",
  "tracing",
