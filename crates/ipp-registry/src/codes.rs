@@ -33,8 +33,8 @@ pub enum StatusClass {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CodeRange {
   pub start: u16,
-  pub end: u16,
-  pub kind: RangeKind,
+  pub end:   u16,
+  pub kind:  RangeKind,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -47,7 +47,7 @@ pub enum RangeKind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EnumSet {
   pub attribute: &'static str,
-  pub values: &'static [EnumInfo],
+  pub values:    &'static [EnumInfo],
 }
 
 impl EnumSet {
@@ -66,10 +66,10 @@ impl EnumSet {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EnumInfo {
-  pub value: i32,
-  pub name: &'static str,
+  pub value:  i32,
+  pub name:   &'static str,
   pub status: DefStatus,
-  pub xrefs: &'static [Xref],
+  pub xrefs:  &'static [Xref],
 }
 
 /// Implemented by every generated enum value type.

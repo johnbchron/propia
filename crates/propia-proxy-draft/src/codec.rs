@@ -52,7 +52,7 @@ impl<S> Layer<S> for IppCodecLayer {
 
 #[derive(Clone, Debug)]
 pub struct IppCodec<S> {
-  inner: S,
+  inner:  S,
   limits: Limits,
 }
 
@@ -64,9 +64,9 @@ where
     + 'static,
   S::Future: Send,
 {
-  type Response = Response;
   type Error = Infallible;
   type Future = BoxFuture<'static, Result<Response, Infallible>>;
+  type Response = Response;
 
   fn poll_ready(
     &mut self,

@@ -17,6 +17,7 @@ pub struct RewriteLayer {
 
 impl<S> Layer<S> for RewriteLayer {
   type Service = Rewrite<S>;
+
   fn layer(&self, inner: S) -> Rewrite<S> {
     Rewrite {
       inner,
@@ -27,7 +28,7 @@ impl<S> Layer<S> for RewriteLayer {
 
 #[derive(Clone)]
 pub struct Rewrite<S> {
-  inner: S,
+  inner:    S,
   upstream: Endpoint,
 }
 
@@ -39,9 +40,9 @@ where
     + 'static,
   S::Future: Send,
 {
-  type Response = IppResponse;
   type Error = ProxyError;
   type Future = BoxFuture<'static, Result<IppResponse, ProxyError>>;
+  type Response = IppResponse;
 
   fn poll_ready(
     &mut self,
@@ -65,11 +66,11 @@ where
 
       let to_upstream = Rewriter {
         from: vec![proxy.clone()],
-        to: upstream.clone(),
+        to:   upstream.clone(),
       };
       let to_client = Rewriter {
         from: vec![upstream],
-        to: proxy,
+        to:   proxy,
       };
 
       req

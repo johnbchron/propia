@@ -25,21 +25,21 @@ pub enum CaptureStage {
 #[expect(dead_code)]
 #[derive(Clone, Debug)]
 pub struct Exchange {
-  pub id: Option<u64>,
-  pub stage: CaptureStage,
-  pub at: std::time::SystemTime,
+  pub id:               Option<u64>,
+  pub stage:            CaptureStage,
+  pub at:               std::time::SystemTime,
   /// time to message decoding
-  pub elapsed: std::time::Duration,
-  pub path: String,
-  pub request: Message,
+  pub elapsed:          std::time::Duration,
+  pub path:             String,
+  pub request:          Message,
   pub request_editable: bool,
-  pub response: Result<(axum::http::StatusCode, Message), String>,
+  pub response:         Result<(axum::http::StatusCode, Message), String>,
 }
 
 #[derive(Clone)]
 pub struct CaptureSink {
-  tx: broadcast::Sender<Arc<Exchange>>,
-  recent: Arc<Mutex<VecDeque<Arc<Exchange>>>>,
+  tx:       broadcast::Sender<Arc<Exchange>>,
+  recent:   Arc<Mutex<VecDeque<Arc<Exchange>>>>,
   capacity: usize,
 }
 
@@ -86,7 +86,7 @@ impl CaptureSink {
 #[derive(Clone)]
 pub struct CaptureLayer {
   stage: CaptureStage,
-  sink: CaptureSink,
+  sink:  CaptureSink,
 }
 
 impl CaptureLayer {
@@ -97,6 +97,7 @@ impl CaptureLayer {
 
 impl<S> Layer<S> for CaptureLayer {
   type Service = Capture<S>;
+
   fn layer(&self, inner: S) -> Capture<S> {
     Capture {
       inner,
@@ -110,7 +111,7 @@ impl<S> Layer<S> for CaptureLayer {
 pub struct Capture<S> {
   inner: S,
   stage: CaptureStage,
-  sink: CaptureSink,
+  sink:  CaptureSink,
 }
 
 impl<S> Service<IppRequest> for Capture<S>
@@ -121,9 +122,9 @@ where
     + 'static,
   S::Future: Send,
 {
-  type Response = IppResponse;
   type Error = ProxyError;
   type Future = BoxFuture<'static, Result<IppResponse, ProxyError>>;
+  type Response = IppResponse;
 
   fn poll_ready(
     &mut self,

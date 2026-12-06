@@ -18,9 +18,7 @@ use std::{
 };
 
 use bytes::{Buf, Bytes};
-
 use futures_core::{Stream, TryStream};
-
 use ipp_message::{
   Assembled, Assembler, EndState, Limits, Message, Progress,
   edit::{Edit, EditError},
@@ -66,10 +64,10 @@ use crate::{
 /// }
 /// ```
 pub struct Inbound<S> {
-  message: Message,
-  end: EndState,
-  rest: Bytes,
-  stream: Option<S>,
+  message:  Message,
+  end:      EndState,
+  rest:     Bytes,
+  stream:   Option<S>,
   tail_len: Option<u64>,
 }
 
@@ -250,7 +248,7 @@ impl<S> Inbound<S> {
 /// [`into_outbound`](Split::into_outbound) to stream the message and job data
 /// back out, or with [`into_parts`](Split::into_parts) to take them separately.
 pub struct Split<S> {
-  message: Message,
+  message:  Message,
   document: Document<S>,
 }
 
@@ -384,7 +382,7 @@ where
 #[derive(Debug)]
 pub struct Interrupted<E> {
   /// The error yielded by the stream.
-  pub error: E,
+  pub error:   E,
   /// The message decoded up to the point of interruption, which is always
   /// unterminated. Any bytes after its last whole token are lost, so this can
   /// be used for inspection but not for forwarding.

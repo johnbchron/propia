@@ -10,9 +10,9 @@ use futures_core::{Stream, TryStream};
 /// Generalized streaming type for this crate.
 pub(crate) struct Chain<S> {
   /// Up to 2 known-sized chunks at the start.
-  pub(crate) heads: [Bytes; 2],
+  pub(crate) heads:    [Bytes; 2],
   /// An optional streaming type following the heads.
-  pub(crate) stream: Option<S>,
+  pub(crate) stream:   Option<S>,
   /// A length hint for the stream.
   pub(crate) tail_len: Option<u64>,
 }

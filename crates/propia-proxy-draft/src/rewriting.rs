@@ -12,8 +12,8 @@ pub struct Endpoint {
   /// `ipp` or `ipps`.
   pub scheme: String,
   /// Lowercased host, with brackets kept for IPv6 literals.
-  pub host: String,
-  pub port: u16,
+  pub host:   String,
+  pub port:   u16,
 }
 
 impl Endpoint {
@@ -91,7 +91,7 @@ pub struct Rewriter {
   /// Every name the source side is known by (scheme is ignored).
   pub from: Vec<Endpoint>,
   /// Where matching URIs should point instead.
-  pub to: Endpoint,
+  pub to:   Endpoint,
 }
 
 impl Rewriter {

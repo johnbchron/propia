@@ -27,15 +27,15 @@ pub enum DecodedToken<B> {
   /// the message.
   Header {
     /// The outer span, containing the whole header.
-    span: Span,
+    span:                Span,
     /// The `version-number`, as described in Section 3.1.1 of the RFC. Version
     /// is `(major, minor)`.
-    version: (Spanned<u8>, Spanned<u8>),
+    version:             (Spanned<u8>, Spanned<u8>),
     /// The `operation-id` or `status-code`, as described in Section 3.1.1 of
     /// the RFC.
     operation_or_status: Spanned<u16>,
     /// The `request-id`, as described in Section 3.1.1 of the RFC.
-    request_id: Spanned<u32>,
+    request_id:          Spanned<u32>,
   },
   /// A delimiter tag token, containing just a single byte which delimits some
   /// state change within the message. Described by Section 3.5.1 of the RFC.
@@ -51,22 +51,22 @@ pub enum DecodedToken<B> {
   /// `attribute-with-one-value`.
   Value {
     /// The outer span, containing the whole attribute value.
-    span: Span,
+    span:                Span,
     /// The value tag delimiting this attribute value, as described by Sections
     /// 3.1.4, 3.1.5, and 3.5.2 of the RFC.
-    tag: Spanned<ValueTag>,
+    tag:                 Spanned<ValueTag>,
     /// If the value tag is `0x7F`, indicating that the type is an extension
     /// type found in the first 4 bytes of the value, this is that span.
     extension_type_span: Option<Span>,
     /// The name field of the attribute value, as described by Section 3.7 of
     /// the RFC.
-    name: Spanned<B>,
+    name:                Spanned<B>,
     /// The value field of the attribute value, as described by Section 3.9 of
     /// the RFC. If the value tag is a `0x7F`, the first 4 bytes that come in
     /// over the wire for this field are the extension type, and they're
     /// excluded from this field during decoding. They're added back during
     /// encoding.
-    value: Spanned<B>,
+    value:               Spanned<B>,
   },
   /// This token represents the data portion of the IPP message, as described by
   /// Section 3.10 of the RFC. Currently, it's only ever emitted by
@@ -138,16 +138,16 @@ impl<B> DecodedToken<B> {
         request_id,
         ..
       } => Token::Header {
-        version: (version.0.value, version.1.value),
+        version:             (version.0.value, version.1.value),
         operation_or_status: operation_or_status.value,
-        request_id: request_id.value,
+        request_id:          request_id.value,
       },
       DecodedToken::Delimiter { tag } => Token::Delimiter { tag: tag.value },
       DecodedToken::Value {
         tag, name, value, ..
       } => Token::Value {
-        tag: tag.value,
-        name: name.value,
+        tag:   tag.value,
+        name:  name.value,
         value: value.value,
       },
       DecodedToken::Data { data } => Token::Data { data: data.value },
@@ -177,7 +177,7 @@ impl DecodedTokenIdx {
   pub fn attach(self, buf: &[u8]) -> DecodedTokenRef<'_> {
     self.map_generic(|s| Spanned {
       value: &buf[s.span.start as usize..s.span.end as usize],
-      span: s.span,
+      span:  s.span,
     })
   }
 }
@@ -205,12 +205,12 @@ pub enum Token<B> {
   Header {
     /// The `version-number`, as described in Section 3.1.1 of the RFC. Version
     /// is `(major, minor)`.
-    version: (u8, u8),
+    version:             (u8, u8),
     /// The `operation-id` or `status-code`, as described in Section 3.1.1 of
     /// the RFC.
     operation_or_status: u16,
     /// The `request-id`, as described in Section 3.1.1 of the RFC.
-    request_id: u32,
+    request_id:          u32,
   },
   /// A delimiter tag token, containing just a single byte which delimits some
   /// state change within the message. Described by Section 3.5.1 of the RFC.
@@ -227,10 +227,10 @@ pub enum Token<B> {
   Value {
     /// The value tag delimiting this attribute value, as described by Sections
     /// 3.1.4, 3.1.5, and 3.5.2 of the RFC.
-    tag: ValueTag,
+    tag:   ValueTag,
     /// The name field of the attribute value, as described by Section 3.7 of
     /// the RFC.
-    name: B,
+    name:  B,
     /// The value field of the attribute value, as described by Section 3.9 of
     /// the RFC. If the value tag is a `0x7F`, the first 4 bytes that come in
     /// over the wire for this field are the extension type, and they're
@@ -283,9 +283,9 @@ pub struct DelimiterTag(pub u8);
 
 #[allow(missing_docs)]
 impl DelimiterTag {
-  pub const OPERATION_ATTRIBUTES_TAG: Self = Self(0x01);
-  pub const JOB_ATTRIBUTES_TAG: Self = Self(0x02);
   pub const END_OF_ATTRIBUTES_TAG: Self = Self(0x03);
+  pub const JOB_ATTRIBUTES_TAG: Self = Self(0x02);
+  pub const OPERATION_ATTRIBUTES_TAG: Self = Self(0x01);
   pub const PRINTER_ATTRIBUTES_TAG: Self = Self(0x04);
   pub const UNSUPPORTED_ATTRIBUTES_TAG: Self = Self(0x05);
   // there are others defined in other specs; this is just RFC 8010
@@ -312,19 +312,19 @@ pub enum ValueTag {
 /// 3.5.2 of RFC 8010.
 #[allow(missing_docs)]
 impl ValueTag {
-  pub const UNSUPPORTED: Self = ValueTag::Standard(0x10);
-  pub const UNKNOWN: Self = ValueTag::Standard(0x12);
   pub const NO_VALUE: Self = ValueTag::Standard(0x13);
+  pub const UNKNOWN: Self = ValueTag::Standard(0x12);
+  pub const UNSUPPORTED: Self = ValueTag::Standard(0x10);
 }
 
 /// `integer` values for the `"value-tag"` field, defined by Section 3.5.2 of
 /// RFC 8010.
 #[allow(missing_docs)]
 impl ValueTag {
-  // 0x20: Unassigned integer data type
-  pub const INTEGER: Self = ValueTag::Standard(0x21);
   pub const BOOLEAN: Self = ValueTag::Standard(0x22);
   pub const ENUM: Self = ValueTag::Standard(0x23);
+  // 0x20: Unassigned integer data type
+  pub const INTEGER: Self = ValueTag::Standard(0x21);
   // 0x24..0x2f: Unassigned integer data types
 }
 
@@ -332,15 +332,15 @@ impl ValueTag {
 /// of RFC 8010.
 #[allow(missing_docs)]
 impl ValueTag {
+  pub const BEG_COLLECTION: Self = ValueTag::Standard(0x34);
+  pub const DATETIME: Self = ValueTag::Standard(0x31);
+  pub const END_COLLECTION: Self = ValueTag::Standard(0x37);
+  pub const NAME_WITH_LANGUAGE: Self = ValueTag::Standard(0x36);
   pub const OCTETSTRING_WITH_AN_UNSPECIFIED_FORMAT: Self =
     ValueTag::Standard(0x30);
-  pub const DATETIME: Self = ValueTag::Standard(0x31);
-  pub const RESOLUTION: Self = ValueTag::Standard(0x32);
   pub const RANGE_OF_INTEGER: Self = ValueTag::Standard(0x33);
-  pub const BEG_COLLECTION: Self = ValueTag::Standard(0x34);
+  pub const RESOLUTION: Self = ValueTag::Standard(0x32);
   pub const TEXT_WITH_LANGUAGE: Self = ValueTag::Standard(0x35);
-  pub const NAME_WITH_LANGUAGE: Self = ValueTag::Standard(0x36);
-  pub const END_COLLECTION: Self = ValueTag::Standard(0x37);
   // 0x38..0x3f: Unassigned octetString data types
 }
 
@@ -348,17 +348,17 @@ impl ValueTag {
 /// 8010.
 #[allow(missing_docs)]
 impl ValueTag {
-  // 0x40: Unassigned character-string data type
-  pub const TEXT_WITHOUT_LANGUAGE: Self = ValueTag::Standard(0x41);
-  pub const NAME_WITHOUT_LANGUAGE: Self = ValueTag::Standard(0x42);
+  pub const CHARSET: Self = ValueTag::Standard(0x47);
   // 0x43: Unassigned character-string data type
   pub const KEYWORD: Self = ValueTag::Standard(0x44);
+  pub const MEMBER_ATTR_NAME: Self = ValueTag::Standard(0x4a);
+  pub const MIME_MEDIA_TYPE: Self = ValueTag::Standard(0x49);
+  pub const NAME_WITHOUT_LANGUAGE: Self = ValueTag::Standard(0x42);
+  pub const NATURAL_LANGUAGE: Self = ValueTag::Standard(0x48);
+  // 0x40: Unassigned character-string data type
+  pub const TEXT_WITHOUT_LANGUAGE: Self = ValueTag::Standard(0x41);
   pub const URI: Self = ValueTag::Standard(0x45);
   pub const URI_SCHEME: Self = ValueTag::Standard(0x46);
-  pub const CHARSET: Self = ValueTag::Standard(0x47);
-  pub const NATURAL_LANGUAGE: Self = ValueTag::Standard(0x48);
-  pub const MIME_MEDIA_TYPE: Self = ValueTag::Standard(0x49);
-  pub const MEMBER_ATTR_NAME: Self = ValueTag::Standard(0x4a);
   // 0x4b..0x5f: Unassigned character-string data types
 }
 

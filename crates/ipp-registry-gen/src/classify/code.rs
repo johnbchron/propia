@@ -1,17 +1,14 @@
-use super::{extract_non_empty_field, finish_without_leftover_fields};
-
-use crate::load::RawRecord;
-
 use std::{fmt, sync::Arc};
-
-use crate::load::Xref;
 
 use miette::SourceSpan;
 
+use super::{extract_non_empty_field, finish_without_leftover_fields};
+use crate::load::{RawRecord, Xref};
+
 pub struct CodeRow {
-  pub name: (String, SourceSpan),
-  pub value: (String, SourceSpan),
-  pub xrefs: Vec<Xref>,
+  pub name:   (String, SourceSpan),
+  pub value:  (String, SourceSpan),
+  pub xrefs:  Vec<Xref>,
   pub origin: (SourceSpan, Arc<str>),
 }
 
@@ -37,9 +34,9 @@ impl TryFrom<RawRecord> for CodeRow {
     finish_without_leftover_fields(&record)?;
 
     Ok(CodeRow {
-      name: (name, name_span),
-      value: (value, value_span),
-      xrefs: record.xrefs,
+      name:   (name, name_span),
+      value:  (value, value_span),
+      xrefs:  record.xrefs,
       origin: (record.span, record.source),
     })
   }

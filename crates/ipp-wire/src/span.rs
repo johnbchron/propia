@@ -7,7 +7,7 @@ pub struct Span {
   /// The starting offset of the range.
   pub start: u32,
   /// The ending offset of the range.
-  pub end: u32,
+  pub end:   u32,
 }
 
 impl fmt::Debug for Span {
@@ -56,7 +56,7 @@ pub struct Spanned<T> {
   /// The value itself.
   pub value: T,
   /// The span indicating where it originated from.
-  pub span: Span,
+  pub span:  Span,
 }
 
 impl<T: fmt::Debug> fmt::Debug for Spanned<T> {
@@ -76,7 +76,7 @@ impl<T> Spanned<T> {
   {
     Spanned {
       value: f(self.value),
-      span: self.span,
+      span:  self.span,
     }
   }
 }

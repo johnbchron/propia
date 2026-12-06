@@ -12,11 +12,11 @@ use crate::span::Spanned;
 /// [`Decoder`](crate::Decoder), but it can also be used further up the stack to
 /// re-read over message data and collect spans into attribute values.
 pub struct Cursor<'a> {
-  buf: &'a [u8],
+  buf:  &'a [u8],
   /// the byte offset of the start of this buffer
   base: u32,
   /// position within the current buffer
-  pos: u32,
+  pos:  u32,
 }
 
 /// A mark, or fencepost, that can be arbitrarily used as the start of a

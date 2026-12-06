@@ -33,7 +33,7 @@ struct Args {
   listen_port: u16,
   /// The upstream URL to forward requests to.
   #[arg(short, long)]
-  upstream: String,
+  upstream:    String,
 }
 
 #[tokio::main]
