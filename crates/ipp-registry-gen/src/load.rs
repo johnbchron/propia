@@ -1,11 +1,8 @@
-use std::{collections::BTreeMap, fs, io::Read, path::PathBuf, sync::Arc};
+use std::{collections::BTreeMap, fs, io::Read, sync::Arc};
 
-use miette::{Context, IntoDiagnostic, LabeledSpan, SourceSpan, bail, miette};
+use miette::{Context, IntoDiagnostic, LabeledSpan, SourceSpan, miette};
 
 use crate::Args;
-
-const SOURCE_PATH_FROM_MANIFEST: &str =
-  "../ipp-registry/data/ipp-registrations.xml";
 
 #[derive(Clone, Debug)]
 pub struct RawRecord {
@@ -30,23 +27,7 @@ pub struct Xref {
 }
 
 pub fn load_source(args: &Args) -> miette::Result<String> {
-  let source_path = match &args.source_path {
-    Some(source_path) => source_path.clone(),
-    None => {
-      let Some(manifest_dir) = std::env::var("CARGO_MANIFEST_DIR").ok() else {
-        bail!(
-          help = "set either the source path argument or the \
-            CARGO_MANIFEST_DIR variable",
-          "no source file path set"
-        );
-      };
-      PathBuf::from(manifest_dir).join(SOURCE_PATH_FROM_MANIFEST)
-    }
-  };
-  let source_path = source_path
-    .canonicalize()
-    .into_diagnostic()
-    .context("failed to canonicalize source path")?;
+  let source_path = args.source_path()?;
   tracing::info!("using source path: {}", source_path.display());
 
   let mut source_file = fs::File::open(&source_path)

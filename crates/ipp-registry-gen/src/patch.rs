@@ -1,33 +1,15 @@
-use std::{collections::BTreeMap, fs, io::Read, path::PathBuf};
+use std::{collections::BTreeMap, fs, io::Read};
 
 use flickzeug::{ApplyConfig, FuzzyConfig};
-use miette::{Context, IntoDiagnostic, bail};
+use miette::{Context, IntoDiagnostic};
 
 use crate::Args;
-
-const PATCH_DIR_PATH_FROM_MANIFEST: &str = "../ipp-registry/data/patches/";
 
 pub fn apply_patches_to_source(
   args: &Args,
   source: &str,
 ) -> miette::Result<String> {
-  let patch_dir_path = match &args.patch_dir_path {
-    Some(patch_dir_path) => patch_dir_path.clone(),
-    None => {
-      let Some(manifest_dir) = std::env::var("CARGO_MANIFEST_DIR").ok() else {
-        bail!(
-          help = "set either the source path argument or the \
-            CARGO_MANIFEST_DIR variable",
-          "no patch directory path set"
-        );
-      };
-      PathBuf::from(manifest_dir).join(PATCH_DIR_PATH_FROM_MANIFEST)
-    }
-  };
-  let patch_dir_path = patch_dir_path
-    .canonicalize()
-    .into_diagnostic()
-    .context("failed to canonicalize patch directory path")?;
+  let patch_dir_path = args.patch_dir_path()?;
   tracing::info!(
     "loading patches from directory: {}",
     patch_dir_path.display()
