@@ -16,7 +16,7 @@ use self::args::Args;
 
 fn main() -> miette::Result<()> {
   tracing_subscriber::registry()
-    .with(tracing_subscriber::fmt::layer())
+    .with(tracing_subscriber::fmt::layer().without_time())
     .with(
       EnvFilter::builder()
         .with_default_directive(Level::INFO.into())
