@@ -14,7 +14,7 @@ pub enum Step<'a> {
   /// first `consumed` bytes.
   Token {
     /// The yielded [`DecodedToken`](crate::DecodedToken).
-    token: DecodedTokenRef<'a>,
+    token:    DecodedTokenRef<'a>,
     /// The number of bytes consumed, which should be excluded from the next
     /// call.
     consumed: u32,
@@ -68,7 +68,7 @@ pub enum Step<'a> {
 /// within a token or for a 0-length message, or
 /// [`DecodeErrorKind::NoEndOfAttributes`] at a token boundary.
 pub struct Decoder {
-  state: State,
+  state:  State,
   offset: u32,
 }
 
@@ -91,7 +91,7 @@ impl Decoder {
   #[must_use]
   pub fn new() -> Self {
     Self {
-      state: State::Header,
+      state:  State::Header,
       offset: 0,
     }
   }
@@ -119,10 +119,10 @@ impl Decoder {
 
     let mut cur = Cursor::new(buf, self.offset).ok_or_else(|| {
       let error = DecodeError {
-        offset: self.offset,
+        offset:  self.offset,
         message: "total size of buffers passed exceeded 4 GiB before message \
                   attribute data concluded.",
-        kind: DecodeErrorKind::OffsetOverflow,
+        kind:    DecodeErrorKind::OffsetOverflow,
       };
       tracing::debug!(
         offset = error.offset,
@@ -200,11 +200,11 @@ enum Stall {
 fn need(cur: &Cursor, n: u32, message: &'static str) -> Stall {
   Stall::Incomplete {
     min_len: cur.pos() + n,
-    at_eof: DecodeError {
+    at_eof:  DecodeError {
       offset: cur.offset(),
       message,
       kind: crate::DecodeErrorKind::Truncated {
-        needed: n,
+        needed:    n,
         available: cur.remaining(),
       },
     },

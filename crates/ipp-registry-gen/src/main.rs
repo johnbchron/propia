@@ -3,14 +3,14 @@ mod classify;
 mod load;
 mod patch;
 
-use clap::Parser;
 use std::sync::Arc;
+
+use clap::Parser;
+use miette::Context;
 use tracing::Level;
 use tracing_subscriber::{
   EnvFilter, layer::SubscriberExt, util::SubscriberInitExt,
 };
-
-use miette::Context;
 
 use self::args::Args;
 

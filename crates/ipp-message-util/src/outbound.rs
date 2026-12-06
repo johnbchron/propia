@@ -52,8 +52,8 @@ impl<S> Outbound<S> {
     }
 
     Ok(Self(Chain {
-      heads: [message.to_bytes(), Bytes::new()],
-      stream: Some(document),
+      heads:    [message.to_bytes(), Bytes::new()],
+      stream:   Some(document),
       tail_len: document_len,
     }))
   }

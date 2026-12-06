@@ -13,11 +13,11 @@ use crate::Diagnostic;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Header {
   /// The version, as `(major, minor)`.
-  pub version: (u8, u8),
+  pub version:             (u8, u8),
   /// The operation of a request or the status of a response.
   pub operation_or_status: u16,
   /// The request ID.
-  pub request_id: u32,
+  pub request_id:          u32,
 }
 
 impl Message {
@@ -37,9 +37,9 @@ impl Message {
         request_id,
         ..
       } => Some(Header {
-        version: (version.0.value, version.1.value),
+        version:             (version.0.value, version.1.value),
         operation_or_status: operation_or_status.value,
-        request_id: request_id.value,
+        request_id:          request_id.value,
       }),
       _ => None,
     }
@@ -57,7 +57,7 @@ impl Message {
         tag: Spanned {
           value: DelimiterTag::END_OF_ATTRIBUTES_TAG,
           ..
-        }
+        },
       })
     )
   }
@@ -121,8 +121,8 @@ impl Message {
 
 /// An isolated [`DecodedTokenIdx::Value`](ipp_wire::DecodedTokenIdx::Value).
 pub(crate) struct ValueToken {
-  pub(crate) tag: ValueTag,
-  pub(crate) name: Span,
+  pub(crate) tag:   ValueTag,
+  pub(crate) name:  Span,
   pub(crate) value: Span,
 }
 
@@ -134,8 +134,8 @@ impl Inner {
       DecodedToken::Value {
         tag, name, value, ..
       } => ValueToken {
-        tag: tag.value,
-        name: name.span,
+        tag:   tag.value,
+        name:  name.span,
         value: value.span,
       },
       _ => panic!("value_token() was called on a token that was not a value"),
@@ -159,8 +159,8 @@ impl Inner {
   /// Iterates over the merged byte spans of all the message tokens.
   fn all_spans(&self) -> Spans<'_> {
     Spans {
-      msg: self,
-      tokens: self.tokens.iter(),
+      msg:     self,
+      tokens:  self.tokens.iter(),
       pending: None,
     }
   }
@@ -171,8 +171,8 @@ impl Inner {
 /// An edited message keeps its tokens in several segments, so a range of tokens
 /// isn't one span of bytes.
 pub struct Spans<'m> {
-  msg: &'m Inner,
-  tokens: slice::Iter<'m, DecodedTokenIdx>,
+  msg:     &'m Inner,
+  tokens:  slice::Iter<'m, DecodedTokenIdx>,
   pending: Option<Span>,
 }
 

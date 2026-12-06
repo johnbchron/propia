@@ -94,17 +94,17 @@ pub struct Assembler {
   /// The token-decoding state machine.
   decoder: Decoder,
   /// A single tracing span that covers the whole assembly.
-  t_span: tracing::Span,
+  t_span:  tracing::Span,
   /// The internal shared buffer.
-  buf: BytesMut,
+  buf:     BytesMut,
   /// Position of the decoder (tokens already decoded).
-  pos: usize,
+  pos:     usize,
   /// Last wanted by the decoder.
-  wanted: usize,
+  wanted:  usize,
   /// Decoded tokens.
-  tokens: Vec<DecodedTokenIdx>,
+  tokens:  Vec<DecodedTokenIdx>,
   /// User-defined limits for message assembling.
-  limits: Limits,
+  limits:  Limits,
 }
 
 impl Assembler {
@@ -217,8 +217,8 @@ impl Assembler {
     let bytes = if rest.is_empty() {
       self.buf.freeze()
     } else {
-      // this is done to make sure rest's allocation is dropped if rest is dropped
-      // worth a copy
+      // this is done to make sure rest's allocation is dropped if rest is
+      // dropped worth a copy
       Bytes::copy_from_slice(&self.buf)
     };
 
@@ -250,7 +250,7 @@ impl Assembler {
 #[derive(Clone, Copy, Debug)]
 pub struct Limits {
   /// The maximum number of bytes allowed in a message's attribute data.
-  pub max_bytes: u32,
+  pub max_bytes:  u32,
   /// The maximum number of tokens allowed in a message's attribute data.
   pub max_tokens: u32,
 }
@@ -258,7 +258,7 @@ pub struct Limits {
 impl Default for Limits {
   fn default() -> Self {
     Self {
-      max_bytes: 1 << 22,  // 4 MiB of attribute data
+      max_bytes:  1 << 22, // 4 MiB of attribute data
       max_tokens: 1 << 19, // 524,288 tokens
     }
   }
@@ -269,7 +269,7 @@ impl Limits {
   #[must_use]
   pub fn unbounded() -> Self {
     Self {
-      max_bytes: u32::MAX,
+      max_bytes:  u32::MAX,
       max_tokens: u32::MAX,
     }
   }
@@ -292,9 +292,9 @@ pub struct Assembled {
   /// The assembled message.
   pub message: Message,
   /// All ingested bytes following the last token.
-  pub rest: Bytes,
+  pub rest:    Bytes,
   /// The ending state of the Assembler.
-  pub end: EndState,
+  pub end:     EndState,
 }
 
 /// Describes the end state of [`Message`] assembly, which is an infalliable

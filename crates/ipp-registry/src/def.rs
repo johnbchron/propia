@@ -9,8 +9,8 @@ pub enum DefStatus {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Xref {
-  pub kind: XrefKind,
-  pub data: &'static str,
+  pub kind:  XrefKind,
+  pub data:  &'static str,
   pub label: Option<&'static str>,
 }
 

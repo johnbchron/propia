@@ -41,14 +41,14 @@ pub enum DecodedValue<'a> {
     /// The `naturalLanguage` of the text.
     language: &'a [u8],
     /// The text.
-    text: &'a [u8],
+    text:     &'a [u8],
   },
   /// A `nameWithLanguage` value (`0x36`).
   NameWithLanguage {
     /// The `naturalLanguage` of the name.
     language: &'a [u8],
     /// The name.
-    name: &'a [u8],
+    name:     &'a [u8],
   },
   /// An `endCollection` (`0x37`), closing a collection value.
   EndCollection,
@@ -73,14 +73,14 @@ pub enum DecodedValue<'a> {
   /// A standard tag that RFC 8010 assigns no syntax to. The value is opaque.
   Unassigned {
     /// The tag byte.
-    tag: u8,
+    tag:   u8,
     /// The raw value field.
     value: &'a [u8],
   },
   /// A value with an extension type (`0x7F`), whose syntax isn't known.
   Extension {
     /// The 4-byte extension type.
-    kind: u32,
+    kind:  u32,
     /// The value field, without the extension type prefix.
     value: &'a [u8],
   },
@@ -126,8 +126,8 @@ pub fn decode_value(
       let bytes = try_fixed::<9>(tag, value)?;
       V::Resolution(Resolution {
         cross_feed: i32::from_be_bytes(bytes[0..4].try_into().unwrap()),
-        feed: i32::from_be_bytes(bytes[4..8].try_into().unwrap()),
-        units: ResolutionUnits(i8::from_be_bytes([bytes[8]])),
+        feed:       i32::from_be_bytes(bytes[4..8].try_into().unwrap()),
+        units:      ResolutionUnits(i8::from_be_bytes([bytes[8]])),
       })
     }
     ValueTag::RANGE_OF_INTEGER => {
@@ -213,16 +213,16 @@ fn take_prefixed(
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[allow(missing_docs)]
 pub struct DateTime {
-  pub year: u16,
-  pub month: u8,
-  pub day: u8,
-  pub hour: u8,
-  pub minutes: u8,
-  pub seconds: u8,
-  pub deci_seconds: u8,
+  pub year:          u16,
+  pub month:         u8,
+  pub day:           u8,
+  pub hour:          u8,
+  pub minutes:       u8,
+  pub seconds:       u8,
+  pub deci_seconds:  u8,
   pub utc_direction: UtcDirection,
-  pub utc_hours: u8,
-  pub utc_minutes: u8,
+  pub utc_hours:     u8,
+  pub utc_minutes:   u8,
 }
 
 /// The direction of a [`DateTime`]'s offset from UTC.
@@ -300,9 +300,9 @@ pub struct Resolution {
   /// Resolution in the cross-feed direction.
   pub cross_feed: i32,
   /// Resolution in the feed direction.
-  pub feed: i32,
+  pub feed:       i32,
   /// The units both resolutions are in.
-  pub units: ResolutionUnits,
+  pub units:      ResolutionUnits,
 }
 
 /// The units of a [`Resolution`].
@@ -311,8 +311,8 @@ pub struct ResolutionUnits(pub i8);
 
 #[allow(missing_docs)]
 impl ResolutionUnits {
-  pub const DOTS_PER_INCH: Self = Self(3);
   pub const DOTS_PER_CENTIMETER: Self = Self(4);
+  pub const DOTS_PER_INCH: Self = Self(3);
 }
 
 /// An error returned by [`decode_value`] when a value field doesn't fit its
@@ -323,11 +323,11 @@ pub enum DecodeValueError {
   /// A fixed-length syntax had the wrong number of bytes.
   Length {
     /// The value's tag.
-    tag: ValueTag,
+    tag:      ValueTag,
     /// The byte count the syntax requires.
     expected: usize,
     /// The byte count found.
-    actual: usize,
+    actual:   usize,
   },
   /// A `boolean` byte was neither `0x00` nor `0x01`.
   Boolean(u8),
@@ -342,7 +342,7 @@ pub enum DecodeValueError {
   /// bytes were left over after the fields of a `*WithLanguage` value.
   TrailingBytes {
     /// The value's tag.
-    tag: ValueTag,
+    tag:   ValueTag,
     /// The number of bytes left over.
     count: usize,
   },

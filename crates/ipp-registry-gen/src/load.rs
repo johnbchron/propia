@@ -9,21 +9,21 @@ pub struct RawRecord {
   /// The id of the registry.
   pub registry_id: String,
   /// The span containing the record.
-  pub span: SourceSpan,
+  pub span:        SourceSpan,
   /// A handle to the original source.
-  pub source: Arc<str>,
+  pub source:      Arc<str>,
   /// The fields of the record.
-  pub fields: BTreeMap<String, Option<(String, SourceSpan)>>,
+  pub fields:      BTreeMap<String, Option<(String, SourceSpan)>>,
   /// The xrefs included in the record.
-  pub xrefs: Vec<Xref>,
+  pub xrefs:       Vec<Xref>,
 }
 
 #[derive(Clone, Debug)]
 pub struct Xref {
   /// The `type` field of the xref.
-  pub kind: String,
+  pub kind:  String,
   /// The `data` field of the xref.
-  pub data: String,
+  pub data:  String,
   /// The text of the xref.
   pub label: Option<String>,
 }

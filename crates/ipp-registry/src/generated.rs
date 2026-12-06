@@ -6,8 +6,8 @@ pub(crate) mod xrefs {
   use crate::def::{Xref, XrefKind};
 
   pub const RFC8011: Xref = Xref {
-    kind: XrefKind::Rfc,
-    data: "rfc8011",
+    kind:  XrefKind::Rfc,
+    data:  "rfc8011",
     label: None,
   };
 }

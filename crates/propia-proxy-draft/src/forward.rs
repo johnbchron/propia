@@ -13,15 +13,15 @@ use crate::{
 
 #[derive(Clone)]
 pub struct Forward {
-  pub client: reqwest::Client,
+  pub client:   reqwest::Client,
   pub upstream: Endpoint,
-  pub limits: Limits,
+  pub limits:   Limits,
 }
 
 impl Service<IppRequest> for Forward {
-  type Response = IppResponse;
   type Error = ProxyError;
   type Future = BoxFuture<'static, Result<IppResponse, ProxyError>>;
+  type Response = IppResponse;
 
   fn poll_ready(
     &mut self,

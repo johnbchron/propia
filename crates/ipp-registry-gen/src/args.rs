@@ -1,12 +1,12 @@
-use clap::Parser;
 use std::path::PathBuf;
 
+use clap::Parser;
 use miette::{Context, IntoDiagnostic, bail};
 
 #[derive(Debug, Clone, Parser)]
 pub struct Args {
   #[arg(short, long)]
-  source_path: Option<PathBuf>,
+  source_path:    Option<PathBuf>,
   #[arg(short, long)]
   patch_dir_path: Option<PathBuf>,
 }
@@ -25,7 +25,7 @@ impl Args {
         else {
           bail!(
             help = "set either the source path argument or the \
-            CARGO_MANIFEST_DIR variable",
+                    CARGO_MANIFEST_DIR variable",
             "no source file path set"
           );
         };
@@ -48,7 +48,7 @@ impl Args {
         else {
           bail!(
             help = "set either the source path argument or the \
-            CARGO_MANIFEST_DIR variable",
+                    CARGO_MANIFEST_DIR variable",
             "no patch directory path set"
           );
         };

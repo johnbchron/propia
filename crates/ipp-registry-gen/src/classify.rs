@@ -2,15 +2,14 @@ mod code;
 
 use miette::{Context, LabeledSpan, SourceSpan, miette};
 
-use crate::load::RawRecord;
-
 use self::code::CodeRow;
+use crate::load::RawRecord;
 
 #[derive(Default, Debug)]
 pub struct Rows {
-  pub group_tags: Vec<CodeRow>,
+  pub group_tags:       Vec<CodeRow>,
   pub out_of_band_tags: Vec<CodeRow>,
-  pub syntax_tags: Vec<CodeRow>,
+  pub syntax_tags:      Vec<CodeRow>,
 }
 
 /// Pulls out a field and makes sure it's not empty.

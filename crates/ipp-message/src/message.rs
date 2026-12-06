@@ -197,30 +197,30 @@ impl Message {
     // the tokens with manual spans
     let tokens = [
       DecodedToken::<Vec<u8>>::Header {
-        span: Span { start: 0, end: 8 },
-        version: (
+        span:                Span { start: 0, end: 8 },
+        version:             (
           Spanned {
             value: header.version.0,
-            span: Span { start: 0, end: 1 },
+            span:  Span { start: 0, end: 1 },
           },
           Spanned {
             value: header.version.1,
-            span: Span { start: 1, end: 2 },
+            span:  Span { start: 1, end: 2 },
           },
         ),
         operation_or_status: Spanned {
           value: header.operation_or_status,
-          span: Span { start: 2, end: 4 },
+          span:  Span { start: 2, end: 4 },
         },
-        request_id: Spanned {
+        request_id:          Spanned {
           value: header.request_id,
-          span: Span { start: 4, end: 8 },
+          span:  Span { start: 4, end: 8 },
         },
       },
       DecodedToken::<Vec<u8>>::Delimiter {
         tag: Spanned {
           value: DelimiterTag::END_OF_ATTRIBUTES_TAG,
-          span: Span { start: 8, end: 9 },
+          span:  Span { start: 8, end: 9 },
         },
       },
     ];
@@ -256,10 +256,10 @@ impl Message {
 pub(crate) struct Inner {
   pub(crate) buffer: Buffer,
   pub(crate) tokens: Box<[DecodedTokenIdx]>,
-  groups: Box<[GroupRow]>,
-  pub(crate) attrs: Box<[AttrRow]>,
+  groups:            Box<[GroupRow]>,
+  pub(crate) attrs:  Box<[AttrRow]>,
   pub(crate) values: Box<[ValueRow]>,
-  diagnostics: Box<[Diagnostic]>,
+  diagnostics:       Box<[Diagnostic]>,
 }
 
 #[derive(Clone, Copy)]
@@ -273,7 +273,7 @@ pub(crate) struct ValueIdx(pub(crate) u32);
 
 pub(crate) struct GroupRow {
   pub(crate) tokens: Range<u32>,
-  attrs: Box<[AttrIdx]>,
+  attrs:             Box<[AttrIdx]>,
 }
 
 pub(crate) struct AttrRow {
@@ -282,21 +282,21 @@ pub(crate) struct AttrRow {
 }
 
 pub(crate) struct ValueRow {
-  pub(crate) tokens: Range<u32>,
+  pub(crate) tokens:  Range<u32>,
   pub(crate) members: Box<[AttrIdx]>,
 }
 
 #[derive(Default)]
 struct Builder {
-  groups: Vec<GroupRow>,
-  attrs: Vec<AttrRow>,
-  values: Vec<ValueRow>,
+  groups:      Vec<GroupRow>,
+  attrs:       Vec<AttrRow>,
+  values:      Vec<ValueRow>,
   diagnostics: Vec<Diagnostic>,
 
   /// The current open group.
   group: Option<OpenGroup>,
   /// The innermost open attribute.
-  attr: Option<OpenAttr>,
+  attr:  Option<OpenAttr>,
   /// Currently open attributes.
   stack: Vec<Frame>,
 }
@@ -438,7 +438,7 @@ impl Builder {
     );
     self.groups.push(GroupRow {
       tokens: Range { start: i, end: i },
-      attrs: Box::default(),
+      attrs:  Box::default(),
     });
 
     // set it as the current open group
@@ -510,9 +510,9 @@ impl Builder {
       u32::try_from(self.values.len()).expect("tokens are len-checked"),
     );
     self.values.push(ValueRow {
-      tokens: Range {
+      tokens:  Range {
         start: i,
-        end: i + 1,
+        end:   i + 1,
       },
       members: Box::default(),
     });
@@ -521,20 +521,20 @@ impl Builder {
 }
 
 struct OpenGroup {
-  row: GroupIdx,
+  row:   GroupIdx,
   attrs: Vec<AttrIdx>,
 }
 
 struct OpenAttr {
-  row: AttrIdx,
+  row:    AttrIdx,
   values: Vec<ValueIdx>,
 }
 
 struct Frame {
   /// The value row of the open collection
-  value: ValueIdx,
+  value:   ValueIdx,
   /// The attribute to resume after the collection value closes
-  outer: OpenAttr,
+  outer:   OpenAttr,
   /// Members of the collection so far
   members: Vec<AttrIdx>,
 }
