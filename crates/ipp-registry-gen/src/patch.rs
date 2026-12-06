@@ -3,7 +3,7 @@ use std::{collections::BTreeMap, fs, io::Read};
 use flickzeug::{ApplyConfig, FuzzyConfig};
 use miette::{Context, IntoDiagnostic};
 
-use crate::Args;
+use crate::args::Args;
 
 pub fn apply_patches_to_source(
   args: &Args,

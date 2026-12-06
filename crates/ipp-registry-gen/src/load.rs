@@ -2,7 +2,7 @@ use std::{collections::BTreeMap, fs, io::Read, sync::Arc};
 
 use miette::{Context, IntoDiagnostic, LabeledSpan, SourceSpan, miette};
 
-use crate::Args;
+use crate::args::Args;
 
 #[derive(Clone, Debug)]
 pub struct RawRecord {
