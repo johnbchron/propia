@@ -108,5 +108,15 @@ pub fn classify_records(
     }
   }
 
+  tracing::info!(
+    enum_rows = rows.enums.len(),
+    group_tag_rows = rows.group_tags.len(),
+    out_of_band_tag_rows = rows.out_of_band_tags.len(),
+    syntax_tag_rows = rows.syntax_tags.len(),
+    operation_rows = rows.operations.len(),
+    status_code_rows = rows.status_codes.len(),
+    "classified record rows"
+  );
+
   Ok(rows)
 }
