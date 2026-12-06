@@ -1,4 +1,4 @@
-use super::extract_non_empty_field;
+use super::{extract_non_empty_field, finish_without_leftover_fields};
 
 use crate::load::RawRecord;
 
@@ -6,7 +6,7 @@ use std::{fmt, sync::Arc};
 
 use crate::load::Xref;
 
-use miette::{LabeledSpan, SourceSpan, miette};
+use miette::SourceSpan;
 
 pub struct CodeRow {
   pub name: (String, SourceSpan),
@@ -32,18 +32,9 @@ impl TryFrom<RawRecord> for CodeRow {
 
   fn try_from(mut record: RawRecord) -> Result<Self, Self::Error> {
     let (name, name_span) = extract_non_empty_field(&mut record, "name")?;
-
     let (value, value_span) = extract_non_empty_field(&mut record, "value")?;
 
-    if !record.fields.is_empty() {
-      return Err(
-        miette!(
-          labels = vec![LabeledSpan::at(record.span, "the record")],
-          "a record had leftover fields"
-        )
-        .with_source_code(record.source.clone()),
-      );
-    }
+    finish_without_leftover_fields(&record)?;
 
     Ok(CodeRow {
       name: (name, name_span),

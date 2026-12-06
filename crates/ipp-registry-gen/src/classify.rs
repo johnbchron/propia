@@ -13,6 +13,7 @@ pub struct Rows {
   pub syntax_tags: Vec<CodeRow>,
 }
 
+/// Pulls out a field and makes sure it's not empty.
 fn extract_non_empty_field(
   record: &mut RawRecord,
   field_name: &str,
@@ -36,6 +37,21 @@ fn extract_non_empty_field(
       )
       .with_source_code(record.source.clone()),
     )
+}
+
+/// Asserts that the record has no fields left over.
+fn finish_without_leftover_fields(record: &RawRecord) -> miette::Result<()> {
+  if record.fields.is_empty() {
+    return Ok(());
+  }
+
+  Err(
+    miette!(
+      labels = vec![LabeledSpan::at(record.span, "the record")],
+      "a record had leftover fields"
+    )
+    .with_source_code(record.source.clone()),
+  )
 }
 
 pub fn classify_records(
