@@ -125,16 +125,19 @@ pub fn load_records_from_source(
 
             // error on duplicate fields within a record
             if fields.insert(kind.to_owned(), value).is_some() {
-              return Err(miette!(
-                labels = vec![
-                  LabeledSpan::new_primary_with_span(
-                    Some("duplicate field".to_owned()),
-                    field.range()
-                  ),
-                  LabeledSpan::at(record.range(), "containing record")
-                ],
-                "record contained duplicated <{kind}>"
-              ));
+              return Err(
+                miette!(
+                  labels = vec![
+                    LabeledSpan::new_primary_with_span(
+                      Some("duplicate field".to_owned()),
+                      field.range()
+                    ),
+                    LabeledSpan::at(record.range(), "containing record")
+                  ],
+                  "record contained duplicated <{kind}>"
+                )
+                .with_source_code(source.clone()),
+              );
             }
           }
         }
