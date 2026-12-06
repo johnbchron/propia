@@ -1,4 +1,4 @@
-use crate::def::DefStatus;
+use crate::def::{Category, DefStatus};
 
 /// Describes a set of keywords for an attribute.
 pub struct KeywordSet {
