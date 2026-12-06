@@ -55,11 +55,13 @@ pub fn load_records_from_source(
 
   let mut records = Vec::new();
 
+  // iterator of all registries
   let registries = tree
     .root_element()
     .children()
     .filter(|n| n.has_tag_name("registry"));
   for registry in registries {
+    // id of registry, i.e. `ipp-registrations-2`
     let id = registry
       .attribute("id")
       .ok_or_else(|| {
@@ -71,15 +73,19 @@ pub fn load_records_from_source(
       })?
       .to_owned();
 
+    // iterate through all records in the registry
     let raw_records = registry.children().filter(|n| n.has_tag_name("record"));
     for record in raw_records {
+      // collect all the fields, giving special treatment to xrefs
       let span = SourceSpan::from(record.range());
       let mut xrefs = Vec::new();
       let mut fields = BTreeMap::new();
 
+      // iterate through each child element
       let raw_fields = record.children().filter(|n| n.is_element());
       for field in raw_fields {
         match field.tag_name().name() {
+          // special xref treatment. error on missing fields
           "xref" => {
             let kind = field
               .attribute("type")
@@ -91,6 +97,7 @@ pub fn load_records_from_source(
                 .with_source_code(source.clone())
               })?
               .to_owned();
+
             let data = field
               .attribute("data")
               .ok_or_else(|| {
@@ -101,10 +108,14 @@ pub fn load_records_from_source(
                 .with_source_code(source.clone())
               })?
               .to_owned();
+
             let label = field.text().map(ToOwned::to_owned);
+
             xrefs.push(Xref { kind, data, label })
           }
+          // any other field
           kind => {
+            // record the text child and its span
             let value = field.first_child().map(|c| {
               (
                 c.text().unwrap_or_default().to_owned(),
@@ -112,6 +123,7 @@ pub fn load_records_from_source(
               )
             });
 
+            // error on duplicate fields within a record
             if fields.insert(kind.to_owned(), value).is_some() {
               return Err(miette!(
                 labels = vec![
