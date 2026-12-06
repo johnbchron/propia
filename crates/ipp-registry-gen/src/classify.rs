@@ -7,6 +7,8 @@ use crate::load::{RawRecord, Xref};
 #[derive(Default)]
 pub struct Rows {
   group_tags: Vec<CodeRow>,
+  out_of_band_tags: Vec<CodeRow>,
+  syntax_tags: Vec<CodeRow>,
 }
 
 pub struct CodeRow {
@@ -79,6 +81,16 @@ pub fn classify_records(
         let code_row = CodeRow::try_from(record)
           .context("failed to read code row from record")?;
         rows.group_tags.push(code_row);
+      }
+      "ipp-registrations-8" => {
+        let code_row = CodeRow::try_from(record)
+          .context("failed to read code row from record")?;
+        rows.out_of_band_tags.push(code_row);
+      }
+      "ipp-registrations-9" => {
+        let code_row = CodeRow::try_from(record)
+          .context("failed to read code row from record")?;
+        rows.syntax_tags.push(code_row);
       }
       _ => (),
     }
