@@ -22,6 +22,7 @@ pub enum CaptureStage {
   Wire,
 }
 
+#[expect(dead_code)]
 #[derive(Clone, Debug)]
 pub struct Exchange {
   pub id: Option<u64>,
@@ -42,6 +43,7 @@ pub struct CaptureSink {
   capacity: usize,
 }
 
+#[expect(dead_code)]
 impl CaptureSink {
   pub fn new(capacity: usize) -> Self {
     let (tx, _) = broadcast::channel(256);
