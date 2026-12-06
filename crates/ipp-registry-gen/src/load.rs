@@ -11,7 +11,7 @@ pub struct RawRecord {
   /// The span containing the record.
   pub span: SourceSpan,
   /// The fields of the record.
-  pub fields: BTreeMap<String, String>,
+  pub fields: BTreeMap<String, Option<(String, SourceSpan)>>,
   /// The xrefs included in the record.
   pub xrefs: Vec<Xref>,
 }
@@ -105,8 +105,14 @@ pub fn load_records_from_source(
             xrefs.push(Xref { kind, data, label })
           }
           kind => {
-            let data = field.text().unwrap_or_default().to_owned();
-            if fields.insert(kind.to_owned(), data).is_some() {
+            let value = field.first_child().map(|c| {
+              (
+                c.text().unwrap_or_default().to_owned(),
+                SourceSpan::from(c.range()),
+              )
+            });
+
+            if fields.insert(kind.to_owned(), value).is_some() {
               return Err(miette!(
                 labels = vec![
                   LabeledSpan::new_primary_with_span(
