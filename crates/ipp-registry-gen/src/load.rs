@@ -10,6 +10,8 @@ pub struct RawRecord {
   pub registry_id: String,
   /// The span containing the record.
   pub span: SourceSpan,
+  /// A handle to the original source.
+  pub source: Arc<str>,
   /// The fields of the record.
   pub fields: BTreeMap<String, Option<(String, SourceSpan)>>,
   /// The xrefs included in the record.
@@ -150,6 +152,7 @@ pub fn load_records_from_source(
       records.push(RawRecord {
         registry_id: id.clone(),
         span,
+        source: source.clone(),
         fields,
         xrefs,
       })
