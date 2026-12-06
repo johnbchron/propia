@@ -53,6 +53,15 @@ pub fn apply_patches_to_source(
       })?;
 
     let patch_file_path = patch_file_entry.path();
+
+    if !patch_file_path.extension().is_some_and(|e| e == "patch") {
+      tracing::warn!(
+        "skipping file that doesn't end in `.patch`: {}",
+        patch_file_path.display()
+      );
+      continue;
+    }
+
     let mut patch_file = fs::File::open(&patch_file_path)
       .into_diagnostic()
       .with_context(|| {
