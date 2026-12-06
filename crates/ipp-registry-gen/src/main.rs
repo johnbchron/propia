@@ -1,4 +1,5 @@
 mod args;
+mod classify;
 mod load;
 mod patch;
 
@@ -34,6 +35,9 @@ fn main() -> miette::Result<()> {
 
   let raw_records = self::load::load_records_from_source(patched_source)
     .context("failed to load raw records from source")?;
+
+  let _rows = self::classify::classify_records(raw_records)
+    .context("failed to classify records")?;
 
   Ok(())
 }
