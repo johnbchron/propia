@@ -1,8 +1,9 @@
 mod code;
+mod name;
 
 use miette::{Context, LabeledSpan, SourceSpan, miette};
 
-use self::code::CodeRow;
+use self::{code::CodeRow, name::NameRow};
 use crate::load::RawRecord;
 
 #[derive(Default, Debug)]
@@ -10,6 +11,7 @@ pub struct Rows {
   pub group_tags:       Vec<CodeRow>,
   pub out_of_band_tags: Vec<CodeRow>,
   pub syntax_tags:      Vec<CodeRow>,
+  pub operations:       Vec<NameRow>,
   pub status_codes:     Vec<CodeRow>,
 }
 
@@ -75,6 +77,11 @@ pub fn classify_records(
         let code_row = CodeRow::try_from(record)
           .context("failed to read code row from record")?;
         rows.syntax_tags.push(code_row);
+      }
+      "ipp-registrations-10" => {
+        let name_row = NameRow::try_from(record)
+          .context("failed to read name row from record")?;
+        rows.operations.push(name_row);
       }
       "ipp-registrations-11" => {
         let code_row = CodeRow::try_from(record)
