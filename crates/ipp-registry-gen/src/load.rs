@@ -118,7 +118,11 @@ pub fn load_records_from_source(
             // record the text child and its span
             let value = field.first_child().map(|c| {
               (
-                c.text().unwrap_or_default().to_owned(),
+                c.text()
+                  .unwrap_or_default()
+                  .split_whitespace()
+                  .collect::<Vec<_>>()
+                  .join(" "),
                 SourceSpan::from(c.range()),
               )
             });
