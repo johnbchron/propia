@@ -1,10 +1,10 @@
-use std::sync::Arc;
+use std::{fmt, sync::Arc};
 
 use miette::{Context, LabeledSpan, SourceSpan, miette};
 
 use crate::load::{RawRecord, Xref};
 
-#[derive(Default)]
+#[derive(Default, Debug)]
 pub struct Rows {
   group_tags: Vec<CodeRow>,
   out_of_band_tags: Vec<CodeRow>,
@@ -16,6 +16,18 @@ pub struct CodeRow {
   value: (String, SourceSpan),
   xrefs: Vec<Xref>,
   origin: (SourceSpan, Arc<str>),
+}
+
+impl fmt::Debug for CodeRow {
+  fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+    f.debug_struct("CodeRow")
+      .field("name", &self.name)
+      .field("value", &self.value)
+      .field("xrefs", &self.xrefs)
+      // don't debug the whole source doc
+      .field("origin", &self.origin.0)
+      .finish()
+  }
 }
 
 fn extract_non_empty_field(
