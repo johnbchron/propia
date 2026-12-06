@@ -1,13 +1,15 @@
 mod code;
+mod enums;
 mod name;
 
 use miette::{Context, LabeledSpan, SourceSpan, miette};
 
-use self::{code::CodeRow, name::NameRow};
+use self::{code::CodeRow, enums::EnumRow, name::NameRow};
 use crate::load::RawRecord;
 
 #[derive(Default, Debug)]
 pub struct Rows {
+  pub enums:            Vec<EnumRow>,
   pub group_tags:       Vec<CodeRow>,
   pub out_of_band_tags: Vec<CodeRow>,
   pub syntax_tags:      Vec<CodeRow>,
@@ -41,6 +43,15 @@ fn extract_non_empty_field(
     )
 }
 
+/// Pulls out a field if it exists and is not empty.
+fn extract_optional_field(
+  record: &mut RawRecord,
+  field_name: &str,
+) -> Option<(String, SourceSpan)> {
+  // no text field means the tag existed but was self-closing
+  record.fields.remove(field_name).flatten()
+}
+
 /// Asserts that the record has no fields left over.
 fn finish_without_leftover_fields(record: &RawRecord) -> miette::Result<()> {
   if record.fields.is_empty() {
@@ -63,6 +74,11 @@ pub fn classify_records(
 
   for record in input {
     match record.registry_id.as_ref() {
+      "ipp-registrations-6" => {
+        let enum_row = EnumRow::try_from(record)
+          .context("failed to read enum row from record")?;
+        rows.enums.push(enum_row);
+      }
       "ipp-registrations-7" => {
         let code_row = CodeRow::try_from(record)
           .context("failed to read code row from record")?;
