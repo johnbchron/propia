@@ -71,3 +71,16 @@ pub struct EnumInfo {
   pub status: DefStatus,
   pub xrefs: &'static [Xref],
 }
+
+/// Implemented by every generated enum value type.
+pub trait EnumType: Copy + Eq {
+  const SET: &'static EnumSet;
+  fn from_raw(raw: i32) -> Self;
+  fn raw(self) -> i32;
+  fn info(self) -> Option<&'static EnumInfo> {
+    Self::SET.get(self.raw())
+  }
+  fn name(self) -> Option<&'static str> {
+    self.info().map(|i| i.name)
+  }
+}
