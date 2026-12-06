@@ -10,6 +10,7 @@ pub struct Rows {
   pub group_tags:       Vec<CodeRow>,
   pub out_of_band_tags: Vec<CodeRow>,
   pub syntax_tags:      Vec<CodeRow>,
+  pub status_codes:     Vec<CodeRow>,
 }
 
 /// Pulls out a field and makes sure it's not empty.
@@ -74,6 +75,11 @@ pub fn classify_records(
         let code_row = CodeRow::try_from(record)
           .context("failed to read code row from record")?;
         rows.syntax_tags.push(code_row);
+      }
+      "ipp-registrations-11" => {
+        let code_row = CodeRow::try_from(record)
+          .context("failed to read code row from record")?;
+        rows.status_codes.push(code_row);
       }
       _ => (),
     }
