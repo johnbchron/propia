@@ -806,6 +806,8 @@ name = "ipp-registry-gen"
 version = "0.1.0"
 dependencies = [
  "clap",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]
