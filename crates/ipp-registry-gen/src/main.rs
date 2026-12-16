@@ -1,3 +1,4 @@
+mod patch;
 mod read;
 mod run_state;
 
@@ -46,6 +47,9 @@ fn main() -> Result<()> {
     source_len = source.as_ref().len(),
     "read registration source"
   );
+
+  let patched_source = self::patch::patch_source(&run_state, source)
+    .context("failed to patch source")?;
 
   Ok(())
 }
