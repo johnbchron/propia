@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use color_eyre::eyre::eyre;
+use color_eyre::eyre::{Context, eyre};
 
 use crate::Args;
 
@@ -25,7 +25,10 @@ impl TryFrom<Args> for RunState {
       )
       .ok_or_else(|| {
         eyre!("source path wasn't set and CARGO_MANIFEST_DIR wasn't present")
-      })?;
+      })?
+      .canonicalize()
+      .context("failed to canonicalize source path")?;
+
     let patch_dir_path = args
       .patch_dir_path
       .or(
@@ -35,7 +38,9 @@ impl TryFrom<Args> for RunState {
       )
       .ok_or_else(|| {
         eyre!("patch dir path wasn't set and CARGO_MANIFEST_DIR wasn't present")
-      })?;
+      })?
+      .canonicalize()
+      .context("failed to canonicalize patch dir path")?;
 
     Ok(RunState {
       source_path,
