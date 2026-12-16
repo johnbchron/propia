@@ -7,7 +7,7 @@ use std::{
 use color_eyre::{Result, eyre::Context};
 use tracing::instrument;
 
-use crate::RunState;
+use crate::run_state::RunState;
 
 #[derive(Clone)]
 pub struct Source {
