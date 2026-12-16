@@ -1,3 +1,8 @@
+use clap::Parser;
+
+#[derive(Parser, Debug, Clone)]
+struct Args {}
+
 fn main() {
-  println!("Hello, world!");
+  let args = Args::parse();
 }

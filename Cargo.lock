@@ -804,6 +804,9 @@ version = "0.1.0"
 [[package]]
 name = "ipp-registry-gen"
 version = "0.1.0"
+dependencies = [
+ "clap",
+]
 
 [[package]]
 name = "ipp-wire"
